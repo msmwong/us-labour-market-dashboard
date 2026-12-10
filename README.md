@@ -1,0 +1,62 @@
+# US Labour Market Monitor
+
+A **zero-dependency Python + self-contained HTML** macroeconomic dashboard tracking the US labour market directly from live [FRED](https://fred.stlouisfed.org/) CSV endpoints, with automated weekly GitHub Actions refreshes.
+
+## Features
+
+- **Zero external dependencies**:
+  - Data pipeline (`update_dashboard.py`) uses Python 3 standard library + `curl` (HTTP/2 with automatic HTTP/1.1 fallback, plus `urllib` fallback).
+  - Dashboard (`index.html` and `us_labour_market_dashboard.html`) is completely self-contained with zero CDN requests, inline SVG charts, and embedded JSON data.
+- **Interactive Analytics**:
+  - Timeframe filters: `1Y`, `3Y`, `5Y`, `10Y`, `MAX`
+  - **Trim 2020 COVID Scale** toggle to clip extreme Mar–Sep 2020 pandemic outliers when computing Y-axis scales
+  - NBER recession shading (`USREC`), hover crosshairs with multi-series tooltips, Light/Dark theme toggle, and one-click CSV export
+- **Derived Indicators**:
+  - **Nonfarm Payrolls**: MoM change, Private vs. Government split (`PAYEMS − USPRIV`), and rolling 3M / 6M / 12M averages
+  - **Initial Jobless Claims**: Weekly `ICSA` + computed 4-week moving average cross-checked against FRED's official `IC4WSA`
+  - **Continued Claims**: Weekly `CCSA` + rolling 4-week moving average
+  - **Unemployment & Sahm Rule**: `UNRATE` (U-3), `U6RATE` (U-6), U-6 minus U-3 spread, and the Sahm Rule Recession Indicator (`0.50 pp` trigger)
+  - **Wage Growth**: Average Hourly Earnings (`CES0500000003`) level, MoM %, YoY %, and 3-month annualized %
+  - **Labour Demand (JOLTS)**: Vacancy-to-Unemployed (`V/U`) ratio (`JTSJOL / UNEMPLOY`) and Quits Rate (`JTSQUR`)
+  - **Labour Supply**: Prime-Age (25–54) Employment-Population Ratio (`LNS12300060`) and Overall LFPR (`CIVPART`)
+
+## FRED Series Tracked (since 2004-01-01)
+
+| Series ID | Description | Frequency |
+|---|---|---|
+| `PAYEMS` | Total Nonfarm Payrolls (Thousands) | Monthly |
+| `USPRIV` | Total Private Payrolls (Thousands) | Monthly |
+| `ICSA` | Initial Jobless Claims | Weekly |
+| `IC4WSA` | 4-Week Moving Average of Initial Claims (cross-check) | Weekly |
+| `CCSA` | Continued Claims (Insured Unemployment) | Weekly |
+| `UNRATE` | Unemployment Rate (U-3) | Monthly |
+| `U6RATE` | Broad Unemployment Rate (U-6) | Monthly |
+| `UNEMPLOY` | Unemployment Level (Thousands) | Monthly |
+| `CIVPART` | Labor Force Participation Rate | Monthly |
+| `LNS12300060` | Prime-Age (25–54) Employment-Population Ratio | Monthly |
+| `CES0500000003` | Average Hourly Earnings, Total Private | Monthly |
+| `JTSJOL` | JOLTS Job Openings: Total Nonfarm | Monthly |
+| `JTSQUR` | JOLTS Quits Rate: Total Nonfarm | Monthly |
+| `USREC` | NBER Recession Indicator | Monthly |
+
+## Quick Start
+
+```bash
+python3 update_dashboard.py
+```
+
+This fetches fresh CSVs from FRED and generates:
+- `data/labour_data.json`
+- `index.html`
+- `us_labour_market_dashboard.html`
+
+Open `index.html` directly in any browser — no web server or internet connection required after generation.
+
+## Automation
+
+### GitHub Actions (Included)
+[`.github/workflows/weekly-update.yml`](.github/workflows/weekly-update.yml) runs automatically every **Friday at 14:15 UTC** (`15 14 * * 5`) and can also be triggered manually via `workflow_dispatch`. It refreshes FRED data, rebuilds the HTML dashboards, uploads build artifacts, and commits/pushes changes back to `main`.
+
+### Local Automation Helpers
+- `scripts/run_weekly_update.sh [--push]`: Runs `update_dashboard.py`, logs to `logs/weekly_update.log`, and optionally commits and pushes to `origin/main`.
+- `scripts/install_automation.sh [--cron | --systemd | --launchd] [--push] [--uninstall] [--dry-run]`: Installs or removes a local Friday 14:15 schedule on Linux or macOS.
