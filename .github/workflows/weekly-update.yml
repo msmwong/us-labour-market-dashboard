@@ -5,6 +5,12 @@ on:
     # Every Friday at 14:15 UTC (after BLS Employment Situation & weekly Thursday claims)
     - cron: "15 14 * * 5"
   workflow_dispatch:
+    inputs:
+      send_email:
+        description: "Send weekly email digest (requires SMTP_USER, SMTP_PASS, EMAIL_TO secrets)"
+        required: false
+        default: true
+        type: boolean
 
 permissions:
   contents: write
@@ -53,3 +59,15 @@ jobs:
           DATE_UTC=$(date -u +"%Y-%m-%d")
           git commit -m "chore(data): weekly FRED labour market refresh (${DATE_UTC})"
           git push origin main
+
+      - name: Send weekly email digest
+        if: github.event_name != 'workflow_dispatch' || inputs.send_email
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+          EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
+          DASHBOARD_URL: https://msmwong.github.io/us-labour-market-dashboard/
+        run: python3 scripts/send_email.py --skip-if-unconfigured

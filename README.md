@@ -55,8 +55,25 @@ Open `index.html` directly in any browser — no web server or internet connecti
 ## Automation
 
 ### GitHub Actions (Included)
-[`.github/workflows/weekly-update.yml`](.github/workflows/weekly-update.yml) runs automatically every **Friday at 14:15 UTC** (`15 14 * * 5`) and can also be triggered manually via `workflow_dispatch`. It refreshes FRED data, rebuilds the HTML dashboards, uploads build artifacts, and commits/pushes changes back to `main`.
+[`.github/workflows/weekly-update.yml`](.github/workflows/weekly-update.yml) runs automatically every **Friday at 14:15 UTC** (`15 14 * * 5`) and can also be triggered manually via `workflow_dispatch`. It refreshes FRED data, rebuilds the HTML dashboards, uploads build artifacts, commits/pushes changes back to `main`, and optionally emails a weekly KPI digest with `us_labour_market_dashboard.html` attached.
+
+### Weekly Email Delivery (SMTP via GitHub Actions)
+`scripts/send_email.py` uses Python's standard library `smtplib` (zero external dependencies) to email an inline HTML KPI summary + live dashboard link + attached `us_labour_market_dashboard.html`.
+
+To activate weekly emails, add these repository secrets under **Settings → Secrets and variables → Actions**:
+
+| Secret | Required | Default / Example |
+|---|---|---|
+| `SMTP_USER` | Yes | Your sender email (e.g. `you@gmail.com`) |
+| `SMTP_PASS` | Yes | 16-character Gmail [App Password](https://myaccount.google.com/apppasswords) (or SMTP password) |
+| `EMAIL_TO` | Yes | Recipient email(s), comma-separated |
+| `SMTP_HOST` | No | `smtp.gmail.com` |
+| `SMTP_PORT` | No | `465` (SSL) or `587` (STARTTLS) |
+| `EMAIL_FROM` | No | Defaults to `SMTP_USER` |
+
+If the required secrets are not configured, the workflow skips the email step cleanly without failing.
 
 ### Local Automation Helpers
 - `scripts/run_weekly_update.sh [--push]`: Runs `update_dashboard.py`, logs to `logs/weekly_update.log`, and optionally commits and pushes to `origin/main`.
 - `scripts/install_automation.sh [--cron | --systemd | --launchd] [--push] [--uninstall] [--dry-run]`: Installs or removes a local Friday 14:15 schedule on Linux or macOS.
+- `python3 scripts/send_email.py --dry-run`: Preview the email subject, size, and attachment locally without sending.
