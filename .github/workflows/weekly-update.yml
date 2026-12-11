@@ -2,8 +2,8 @@ name: Weekly US Labour Market Update
 
 on:
   schedule:
-    # Every Friday at 14:15 UTC (after BLS Employment Situation & weekly Thursday claims)
-    - cron: "15 14 * * 5"
+    # Every Monday at 00:00 UTC (08:00 AM Hong Kong Time, UTC+8)
+    - cron: "0 0 * * 1"
   workflow_dispatch:
     inputs:
       send_email:

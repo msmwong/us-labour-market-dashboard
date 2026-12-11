@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install local weekly automation (Friday 14:15 UTC) via cron, systemd, or launchd.
+# Install local weekly automation (Monday 00:00 UTC / 08:00 AM HKT) via cron, systemd, or launchd.
 # Usage:
 #   ./scripts/install_automation.sh [--cron | --systemd | --launchd] [--push] [--uninstall] [--dry-run]
 
@@ -54,7 +54,7 @@ LAUNCHD_LABEL="com.local.us-labour-market-dashboard"
 LAUNCHD_PLIST="${HOME}/Library/LaunchAgents/${LAUNCHD_LABEL}.plist"
 
 install_cron() {
-  local line="15 14 * * 5 ${RUNNER}${PUSH_FLAG} ${CRON_MARKER}"
+  local line="0 0 * * 1 ${RUNNER}${PUSH_FLAG} ${CRON_MARKER}"
   if [[ "${UNINSTALL}" == "true" ]]; then
     if [[ "${DRY_RUN}" == "true" ]]; then
       echo "[dry-run] Would remove crontab line matching ${CRON_MARKER}"
@@ -98,10 +98,10 @@ WorkingDirectory=${REPO_DIR}
 ExecStart=${RUNNER}${PUSH_FLAG}
 "
   local tmr_content="[Unit]
-Description=Run US Labour Market Monitor refresh every Friday at 14:15 UTC
+Description=Run US Labour Market Monitor refresh every Monday at 00:00 UTC (08:00 HKT)
 
 [Timer]
-OnCalendar=Fri *-*-* 14:15:00 UTC
+OnCalendar=Mon *-*-* 00:00:00 UTC
 Persistent=true
 
 [Install]
@@ -155,11 +155,11 @@ ${args_xml}
   <key>StartCalendarInterval</key>
   <dict>
     <key>Weekday</key>
-    <integer>5</integer>
+    <integer>1</integer>
     <key>Hour</key>
-    <integer>14</integer>
+    <integer>8</integer>
     <key>Minute</key>
-    <integer>15</integer>
+    <integer>0</integer>
   </dict>
   <key>StandardOutPath</key>
   <string>${REPO_DIR}/logs/launchd.out.log</string>

@@ -55,7 +55,7 @@ Open `index.html` directly in any browser — no web server or internet connecti
 ## Automation
 
 ### GitHub Actions (Included)
-[`.github/workflows/weekly-update.yml`](.github/workflows/weekly-update.yml) runs automatically every **Friday at 14:15 UTC** (`15 14 * * 5`) and can also be triggered manually via `workflow_dispatch`. It refreshes FRED data, rebuilds the HTML dashboards, uploads build artifacts, commits/pushes changes back to `main`, and optionally emails a weekly KPI digest with `us_labour_market_dashboard.html` attached.
+[`.github/workflows/weekly-update.yml`](.github/workflows/weekly-update.yml) runs automatically every **Monday at 08:00 AM HKT (`00:00 UTC`, cron `0 0 * * 1`)** and can also be triggered manually via `workflow_dispatch`. It refreshes FRED data, rebuilds the HTML dashboards, uploads build artifacts, commits/pushes changes back to `main`, and optionally emails a weekly KPI digest with `us_labour_market_dashboard.html` attached.
 
 ### Weekly Email Delivery (SMTP via GitHub Actions)
 `scripts/send_email.py` uses Python's standard library `smtplib` (zero external dependencies) to email an inline HTML KPI summary + live dashboard link + attached `us_labour_market_dashboard.html`.
@@ -75,5 +75,5 @@ If the required secrets are not configured, the workflow skips the email step cl
 
 ### Local Automation Helpers
 - `scripts/run_weekly_update.sh [--push]`: Runs `update_dashboard.py`, logs to `logs/weekly_update.log`, and optionally commits and pushes to `origin/main`.
-- `scripts/install_automation.sh [--cron | --systemd | --launchd] [--push] [--uninstall] [--dry-run]`: Installs or removes a local Friday 14:15 schedule on Linux or macOS.
+- `scripts/install_automation.sh [--cron | --systemd | --launchd] [--push] [--uninstall] [--dry-run]`: Installs or removes a local Monday 08:00 HKT (`00:00 UTC`) schedule on Linux or macOS.
 - `python3 scripts/send_email.py --dry-run`: Preview the email subject, size, and attachment locally without sending.
