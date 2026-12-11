@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "US Labour Market Monitor",
-    "generated_at_utc": "2026-12-10T00:54:54Z",
+    "generated_at_utc": "2026-12-11T05:33:26Z",
     "start_date": "2004-01-01",
     "source": "Federal Reserve Economic Data (FRED), Federal Reserve Bank of St. Louis",
     "series": {
@@ -27,27 +27,27 @@
         "name": "Initial Jobless Claims",
         "units": "Number",
         "freq": "Weekly",
-        "count": 1196,
+        "count": 1197,
         "first_date": "2004-01-03",
-        "last_date": "2026-11-28",
+        "last_date": "2026-12-05",
         "transport": "curl/http2"
       },
       "IC4WSA": {
         "name": "Initial Claims 4-Week MA (FRED)",
         "units": "Number",
         "freq": "Weekly",
-        "count": 1196,
+        "count": 1197,
         "first_date": "2004-01-03",
-        "last_date": "2026-11-28",
+        "last_date": "2026-12-05",
         "transport": "curl/http2"
       },
       "CCSA": {
         "name": "Continued Claims (Insured Unemployment)",
         "units": "Number",
         "freq": "Weekly",
-        "count": 1195,
+        "count": 1196,
         "first_date": "2004-01-03",
-        "last_date": "2026-11-21",
+        "last_date": "2026-11-28",
         "transport": "curl/http2"
       },
       "UNRATE": {
@@ -133,13 +133,13 @@
       }
     },
     "ic4wsa_cross_check": {
-      "matched_weeks": 1193,
+      "matched_weeks": 1194,
       "max_abs_diff": 18500.0,
-      "mean_abs_diff": 37.3,
+      "mean_abs_diff": 37.27,
       "latest": {
-        "date": "2026-11-28",
-        "calc_ma4": 194000.0,
-        "fred_ic4wsa": 194000.0,
+        "date": "2026-12-05",
+        "calc_ma4": 191750.0,
+        "fred_ic4wsa": 191750.0,
         "diff": 0.0
       }
     }
@@ -156,17 +156,17 @@
       "gov_mom": -12.0
     },
     "initial_claims": {
-      "date": "2026-11-28",
-      "icsa": 181000.0,
-      "prev_icsa": 191000.0,
-      "ma4_calc": 194000.0,
-      "ic4wsa": 194000.0
+      "date": "2026-12-05",
+      "icsa": 193000.0,
+      "prev_icsa": 181000.0,
+      "ma4_calc": 191750.0,
+      "ic4wsa": 191750.0
     },
     "continued_claims": {
-      "date": "2026-11-21",
-      "ccsa": 1730000.0,
-      "prev_ccsa": 1686000.0,
-      "ma4": 1725250.0
+      "date": "2026-11-28",
+      "ccsa": 1661000.0,
+      "prev_ccsa": 1712000.0,
+      "ma4": 1712750.0
     },
     "unemployment": {
       "date": "2026-11-01",
@@ -10681,6 +10681,12 @@
         "icsa": 181000.0,
         "ma4_calc": 194000.0,
         "ic4wsa": 194000.0
+      },
+      {
+        "date": "2026-12-05",
+        "icsa": 193000.0,
+        "ma4_calc": 191750.0,
+        "ic4wsa": 191750.0
       }
     ],
     "continued_claims": [
@@ -16656,8 +16662,13 @@
       },
       {
         "date": "2026-11-21",
-        "ccsa": 1730000.0,
-        "ma4": 1725250.0
+        "ccsa": 1712000.0,
+        "ma4": 1720750.0
+      },
+      {
+        "date": "2026-11-28",
+        "ccsa": 1661000.0,
+        "ma4": 1712750.0
       }
     ],
     "unemployment": [
