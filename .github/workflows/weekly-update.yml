@@ -35,6 +35,8 @@ jobs:
           python-version: "3.12"
 
       - name: Fetch live FRED data and rebuild dashboard
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: python3 update_dashboard.py
 
       - name: Upload dashboard & data artifacts

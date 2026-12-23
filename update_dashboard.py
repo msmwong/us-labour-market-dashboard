@@ -2,10 +2,11 @@
 """
 US Labour Market Monitor — Zero-Dependency Data Pipeline & Dashboard Builder.
 
-Fetches live FRED CSV series from 2004-01-01 using curl (HTTP/2 with automatic
-HTTP/1.1 fallback, plus urllib fallback), computes macroeconomic indicators,
-writes data/labour_data.json, and builds self-contained zero-CDN HTML dashboards
-(index.html and us_labour_market_dashboard.html).
+Fetches live FRED series from 2004-01-01 using the official FRED API
+(api.stlouisfed.org) when FRED_API_KEY is configured, with automatic fallback to
+fredgraph.csv via curl (HTTP/2 -> HTTP/1.1 fallback, plus urllib fallback).
+Computes macroeconomic indicators, writes data/labour_data.json, and builds
+self-contained zero-CDN HTML dashboards (index.html and us_labour_market_dashboard.html).
 """
 
 from __future__ import annotations
@@ -16,6 +17,7 @@ import datetime as dt
 import io
 import json
 import math
+import os
 import shutil
 import subprocess
 import sys
@@ -26,6 +28,10 @@ from typing import Dict, List, Optional, Tuple
 
 START_DATE = "2004-01-01"
 FRED_CSV_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}&cosd={start_date}"
+FRED_API_URL = (
+    "https://api.stlouisfed.org/fred/series/observations"
+    "?series_id={series_id}&api_key={api_key}&file_type=json&observation_start={start_date}"
+)
 
 SERIES_META: Dict[str, Dict[str, str]] = {
     "PAYEMS": {
@@ -171,6 +177,120 @@ def parse_fred_csv(csv_text: str) -> List[Tuple[str, float]]:
             continue
     rows.sort(key=lambda x: x[0])
     return rows
+
+
+def _redact(text: str, secret: str) -> str:
+    """Redact a secret string (such as an API key) from log/error text."""
+    return text.replace(secret, "***") if secret else text
+
+
+def fetch_fred_api(
+    series_id: str,
+    api_key: str,
+    start_date: str = START_DATE,
+    timeout: int = 30,
+) -> Tuple[str, str]:
+    """Fetch FRED observations JSON via official API using curl (HTTP/2 -> HTTP/1.1), then urllib."""
+    url = FRED_API_URL.format(series_id=series_id, api_key=api_key, start_date=start_date)
+    safe_url = _redact(url, api_key)
+    curl_bin = shutil.which("curl")
+    errors: List[str] = []
+
+    if curl_bin:
+        attempts = [
+            ("--http2", "fred_api/http2", 1),
+            ("--http1.1", "fred_api/http1.1", 1),
+            ("--http1.1", "fred_api/http1.1", 2),
+        ]
+        for proto_flag, label, attempt in attempts:
+            cmd = [
+                curl_bin,
+                "-fsSL",
+                proto_flag,
+                "--connect-timeout",
+                "10",
+                "--max-time",
+                str(timeout),
+                url,
+            ]
+            try:
+                proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout + 5)
+            except subprocess.TimeoutExpired:
+                errors.append(f"{label} attempt {attempt}: subprocess timeout")
+                continue
+            if proc.returncode == 0 and proc.stdout and '"observations"' in proc.stdout:
+                return proc.stdout, label
+            err = _redact((proc.stderr or f"exit {proc.returncode}").strip(), api_key)
+            errors.append(f"{label} attempt {attempt}: {err}")
+            if proto_flag == "--http1.1":
+                time.sleep(0.5 * attempt)
+
+    # Pure-stdlib fallback if curl is unavailable or failed
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            body = resp.read().decode("utf-8", errors="replace")
+            if body and '"observations"' in body:
+                return body, "fred_api/urllib"
+            errors.append("fred_api/urllib: unexpected response body")
+    except Exception as exc:
+        errors.append(f"fred_api/urllib: {_redact(str(exc), api_key)}")
+
+    raise RuntimeError(f"Failed to fetch {series_id} from {safe_url}: " + " | ".join(errors))
+
+
+def parse_fred_json(json_text: str) -> List[Tuple[str, float]]:
+    """Parse FRED API JSON observations into sorted (YYYY-MM-DD, float) tuples."""
+    payload = json.loads(json_text)
+    if not isinstance(payload, dict) or "observations" not in payload:
+        raise ValueError("Invalid FRED API JSON payload: missing 'observations'")
+    observations = payload["observations"]
+    if not isinstance(observations, list):
+        raise ValueError("Invalid FRED API JSON payload: 'observations' is not a list")
+
+    rows: List[Tuple[str, float]] = []
+    for obs in observations:
+        if not isinstance(obs, dict):
+            continue
+        date_str = str(obs.get("date", "")).strip()
+        val_str = str(obs.get("value", "")).strip()
+        if not date_str or not val_str or val_str == ".":
+            continue
+        try:
+            val = float(val_str)
+            if math.isfinite(val):
+                rows.append((date_str, val))
+        except ValueError:
+            continue
+    rows.sort(key=lambda x: x[0])
+    return rows
+
+
+def fetch_series(
+    series_id: str,
+    start_date: str = START_DATE,
+    timeout: int = 30,
+    api_key: str = "",
+) -> Tuple[List[Tuple[str, float]], str]:
+    """Fetch and parse a FRED series via official API (if key set), falling back to fredgraph.csv."""
+    if api_key:
+        try:
+            json_text, transport = fetch_fred_api(
+                series_id, api_key=api_key, start_date=start_date, timeout=timeout
+            )
+            rows = parse_fred_json(json_text)
+            if rows:
+                return rows, transport
+            raise ValueError("FRED API returned zero valid observations.")
+        except Exception as exc:
+            safe_err = _redact(str(exc), api_key)
+            print(f"  [WARN] {series_id}: FRED API failed ({safe_err}); falling back to fredgraph.csv")
+
+    csv_text, transport = fetch_csv_text(series_id, start_date=start_date, timeout=timeout)
+    rows = parse_fred_csv(csv_text)
+    if not rows:
+        raise RuntimeError(f"FRED series {series_id} returned zero valid observations.")
+    return rows, transport
 
 
 def rolling_mean(values: List[Optional[float]], window: int) -> List[Optional[float]]:
@@ -1713,21 +1833,32 @@ def main() -> int:
     parser.add_argument("--start-date", default=START_DATE, help="FRED observation start date (YYYY-MM-DD)")
     parser.add_argument("--out-dir", default=".", help="Output directory (default: current directory)")
     parser.add_argument("--timeout", type=int, default=30, help="Per-series HTTP timeout in seconds")
+    parser.add_argument(
+        "--fred-api-key",
+        default=os.environ.get("FRED_API_KEY", "").strip(),
+        help="Official FRED API key (defaults to FRED_API_KEY env var; falls back to fredgraph.csv if unset)",
+    )
     args = parser.parse_args()
 
     out_dir = Path(args.out_dir).resolve()
     data_dir = out_dir / "data"
     data_dir.mkdir(parents=True, exist_ok=True)
 
+    api_key = (args.fred_api_key or "").strip()
+    source_mode = (
+        "official FRED API (with fredgraph.csv fallback)"
+        if api_key
+        else "fredgraph.csv (no FRED_API_KEY configured)"
+    )
+
     raw: Dict[str, List[Tuple[str, float]]] = {}
     transports: Dict[str, str] = {}
 
-    print(f"Fetching {len(SERIES_META)} FRED series from {args.start_date}...")
+    print(f"Fetching {len(SERIES_META)} FRED series from {args.start_date} via {source_mode}...")
     for sid in SERIES_META:
-        csv_text, transport = fetch_csv_text(sid, start_date=args.start_date, timeout=args.timeout)
-        rows = parse_fred_csv(csv_text)
-        if not rows:
-            raise RuntimeError(f"FRED series {sid} returned zero valid observations.")
+        rows, transport = fetch_series(
+            sid, start_date=args.start_date, timeout=args.timeout, api_key=api_key
+        )
         raw[sid] = rows
         transports[sid] = transport
         print(f"  [OK] {sid:<14} {len(rows):>4} obs  ({rows[0][0]} .. {rows[-1][0]})  via {transport}")

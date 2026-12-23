@@ -57,21 +57,24 @@ Open `index.html` directly in any browser — no web server or internet connecti
 ### GitHub Actions (Included)
 [`.github/workflows/weekly-update.yml`](.github/workflows/weekly-update.yml) runs automatically every **Monday at 08:00 AM HKT (`00:00 UTC`, cron `0 0 * * 1`)** and can also be triggered manually via `workflow_dispatch`. It refreshes FRED data, rebuilds the HTML dashboards, uploads build artifacts, commits/pushes changes back to `main`, and optionally emails a weekly KPI digest with `us_labour_market_dashboard.html` attached.
 
+To fetch data reliably from GitHub Actions (avoiding `fredgraph.csv` HTTP 403 blocks on cloud runner IPs), get a free API key at https://fredaccount.stlouisfed.org/apikeys and add it as `FRED_API_KEY` under **Settings → Secrets and variables → Actions**. When `FRED_API_KEY` is unset, `update_dashboard.py` automatically falls back to `fredgraph.csv`.
+
 ### Weekly Email Delivery (SMTP via GitHub Actions)
 `scripts/send_email.py` uses Python's standard library `smtplib` (zero external dependencies) to email an inline HTML KPI summary + live dashboard link + attached `us_labour_market_dashboard.html`.
 
-To activate weekly emails, add these repository secrets under **Settings → Secrets and variables → Actions**:
+To activate weekly emails (and API-backed FRED refreshes), add these repository secrets under **Settings → Secrets and variables → Actions**:
 
 | Secret | Required | Default / Example |
 |---|---|---|
-| `SMTP_USER` | Yes | Your sender email (e.g. `you@gmail.com`) |
-| `SMTP_PASS` | Yes | 16-character Gmail [App Password](https://myaccount.google.com/apppasswords) (or SMTP password) |
-| `EMAIL_TO` | Yes | Recipient email(s), comma-separated |
+| `FRED_API_KEY` | Recommended | Free key from [fredaccount.stlouisfed.org/apikeys](https://fredaccount.stlouisfed.org/apikeys) (falls back to `fredgraph.csv` if unset) |
+| `SMTP_USER` | Yes (email) | Your sender email (e.g. `you@gmail.com`) |
+| `SMTP_PASS` | Yes (email) | 16-character Gmail [App Password](https://myaccount.google.com/apppasswords) (or SMTP password) |
+| `EMAIL_TO` | Yes (email) | Recipient email(s), comma-separated |
 | `SMTP_HOST` | No | `smtp.gmail.com` |
 | `SMTP_PORT` | No | `465` (SSL) or `587` (STARTTLS) |
 | `EMAIL_FROM` | No | Defaults to `SMTP_USER` |
 
-If the required secrets are not configured, the workflow skips the email step cleanly without failing.
+If the required SMTP secrets are not configured, the workflow skips the email step cleanly without failing.
 
 ### Local Automation Helpers
 - `scripts/run_weekly_update.sh [--push]`: Runs `update_dashboard.py`, logs to `logs/weekly_update.log`, and optionally commits and pushes to `origin/main`.
