@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "US Labour Market Monitor",
-    "generated_at_utc": "2026-12-23T05:35:22Z",
+    "generated_at_utc": "2026-12-23T05:45:46Z",
     "start_date": "2004-01-01",
     "source": "Federal Reserve Economic Data (FRED), Federal Reserve Bank of St. Louis",
     "series": {
@@ -12,7 +12,7 @@
         "count": 275,
         "first_date": "2004-01-01",
         "last_date": "2026-11-01",
-        "transport": "curl/http2"
+        "transport": "fred_api/http2"
       },
       "USPRIV": {
         "name": "Total Private Payrolls",
@@ -21,7 +21,7 @@
         "count": 275,
         "first_date": "2004-01-01",
         "last_date": "2026-11-01",
-        "transport": "curl/http2"
+        "transport": "fred_api/http2"
       },
       "ICSA": {
         "name": "Initial Jobless Claims",
@@ -30,7 +30,7 @@
         "count": 1198,
         "first_date": "2004-01-03",
         "last_date": "2026-12-12",
-        "transport": "curl/http2"
+        "transport": "fred_api/http2"
       },
       "IC4WSA": {
         "name": "Initial Claims 4-Week MA (FRED)",
@@ -39,7 +39,7 @@
         "count": 1198,
         "first_date": "2004-01-03",
         "last_date": "2026-12-12",
-        "transport": "curl/http2"
+        "transport": "fred_api/http2"
       },
       "CCSA": {
         "name": "Continued Claims (Insured Unemployment)",
@@ -48,7 +48,7 @@
         "count": 1197,
         "first_date": "2004-01-03",
         "last_date": "2026-12-05",
-        "transport": "curl/http2"
+        "transport": "fred_api/http2"
       },
       "UNRATE": {
         "name": "Unemployment Rate (U-3)",
@@ -57,7 +57,7 @@
         "count": 274,
         "first_date": "2004-01-01",
         "last_date": "2026-11-01",
-        "transport": "curl/http2"
+        "transport": "fred_api/http2"
       },
       "U6RATE": {
         "name": "Broad Unemployment Rate (U-6)",
@@ -66,7 +66,7 @@
         "count": 274,
         "first_date": "2004-01-01",
         "last_date": "2026-11-01",
-        "transport": "curl/http2"
+        "transport": "fred_api/http2"
       },
       "UNEMPLOY": {
         "name": "Unemployment Level",
@@ -75,7 +75,7 @@
         "count": 274,
         "first_date": "2004-01-01",
         "last_date": "2026-11-01",
-        "transport": "curl/http2"
+        "transport": "fred_api/http2"
       },
       "CIVPART": {
         "name": "Labor Force Participation Rate",
@@ -84,7 +84,7 @@
         "count": 274,
         "first_date": "2004-01-01",
         "last_date": "2026-11-01",
-        "transport": "curl/http2"
+        "transport": "fred_api/http2"
       },
       "LNS12300060": {
         "name": "Prime-Age (25-54) Employment-Population Ratio",
@@ -93,7 +93,7 @@
         "count": 274,
         "first_date": "2004-01-01",
         "last_date": "2026-11-01",
-        "transport": "curl/http2"
+        "transport": "fred_api/http2"
       },
       "CES0500000003": {
         "name": "Average Hourly Earnings (Total Private)",
@@ -102,7 +102,7 @@
         "count": 249,
         "first_date": "2006-03-01",
         "last_date": "2026-11-01",
-        "transport": "curl/http2"
+        "transport": "fred_api/http2"
       },
       "JTSJOL": {
         "name": "JOLTS Job Openings: Total Nonfarm",
@@ -111,7 +111,7 @@
         "count": 274,
         "first_date": "2004-01-01",
         "last_date": "2026-10-01",
-        "transport": "curl/http2"
+        "transport": "fred_api/http2"
       },
       "JTSQUR": {
         "name": "JOLTS Quits Rate: Total Nonfarm",
@@ -120,7 +120,7 @@
         "count": 274,
         "first_date": "2004-01-01",
         "last_date": "2026-10-01",
-        "transport": "curl/http2"
+        "transport": "fred_api/http2"
       },
       "USREC": {
         "name": "NBER Recession Indicator",
@@ -129,7 +129,7 @@
         "count": 275,
         "first_date": "2004-01-01",
         "last_date": "2026-11-01",
-        "transport": "curl/http2"
+        "transport": "fred_api/http2"
       }
     },
     "ic4wsa_cross_check": {
